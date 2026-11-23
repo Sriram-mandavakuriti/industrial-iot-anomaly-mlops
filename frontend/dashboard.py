@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import requests
 
@@ -61,14 +62,15 @@ if st.sidebar.button(
     try:
 
         response = requests.post(
-            "http://127.0.0.1:8000/predict",
+            "https://industrial-iot-anomaly-mlops.onrender.com/predict",
             params={
                 "air_temperature": air_temperature,
                 "process_temperature": process_temperature,
                 "rotational_speed": rotational_speed,
                 "torque": torque,
                 "tool_wear": tool_wear
-            }
+            },
+            timeout = 90
         )
 
         if response.status_code == 200:
@@ -159,12 +161,10 @@ if st.sidebar.button(
                 f"API Error: {response.status_code}"
             )
 
-    except requests.exceptions.ConnectionError:
 
-        st.error(
-            "❌ Cannot connect to FastAPI backend. "
-            "Please start the API first."
-        )
+    except requests.exceptions.RequestException as e:
+
+        st.error(f"API Connection Error: {e}")
 
 else:
 
